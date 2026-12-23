@@ -21,7 +21,6 @@ type Config struct {
 }
 
 func Load() (Config, error) {
-	// File .env opsional; environment variable dari deployment tetap digunakan.
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return Config{}, fmt.Errorf("load .env: %w", err)
 	}

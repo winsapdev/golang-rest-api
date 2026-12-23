@@ -6,8 +6,8 @@ POST http://localhost:8080/todo
 content-type: application/json
 
 {
-    "task": "setup golang",
-    "description": "setup golang follow tutorial",
+    "task": "setup rust",
+    "description": "belajar rust",
     "done": false
 }
 

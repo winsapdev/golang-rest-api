@@ -46,19 +46,28 @@ REST API sederhana untuk mengelola data Todo. Project ini dibangun dengan [Gin](
 
 ```text
 learn-gin/
-├── config/
-│   ├── config.go       # Pembacaan dan validasi environment variable
-│   └── database.go     # Inisialisasi koneksi MySQL dengan GORM
-├── controller/
-│   └── todo_controller.go
-├── model/
-│   └── todo.go         # Model database dan DTO request/response
+├── cmd/
+│   └── api/
+│       └── main.go     # Entry point aplikasi
+├── internal/
+│   ├── config/
+│   │   ├── config.go       # Pembacaan dan validasi environment variable
+│   │   └── database.go     # Inisialisasi koneksi MySQL dengan GORM
+│   ├── todo/
+│   │   ├── entity.go
+│   │   ├── repository.go
+│   │   ├── dto.go
+│   │   └── service.go
+│   ├── repository/
+│   │   └── todo_gorm.go
+│   └── http/
+│       ├── routes.go
+│       └── handler/
+│           └── todo_handler.go
 ├── .env.example
 ├── .gitignore
 ├── go.mod
 ├── go.sum
-├── main.go             # Entry point aplikasi
-├── routes.go           # Registrasi route
 └── test.http           # Contoh request untuk VS Code REST Client
 ```
 
@@ -137,14 +146,14 @@ Environment variable dari sistem dapat digunakan sebagai pengganti atau pelengka
 Jalankan aplikasi dengan:
 
 ```bash
-go run .
+go run ./cmd/api
 ```
 
 Aplikasi akan:
 
 1. Memuat dan memvalidasi konfigurasi.
 2. Membuka koneksi ke MySQL.
-3. Menjalankan migrasi model `Todo`.
+3. Menjalankan migrasi GORM model `Todo`.
 4. Menjalankan server pada `http://localhost:<APP_PORT>`.
 
 Contoh output dengan konfigurasi default:
@@ -315,10 +324,11 @@ Periksa dependency dan build aplikasi:
 
 ```bash
 go mod tidy
-go build .
+go test ./...
+go build ./cmd/api
 ```
 
-Project saat ini belum memiliki unit test Go. File `test.http` dapat digunakan bersama ekstensi REST Client di VS Code untuk mencoba endpoint API secara cepat.
+File `test.http` dapat digunakan bersama ekstensi REST Client di VS Code untuk mencoba endpoint API secara cepat.
 
 ## Troubleshooting
 
