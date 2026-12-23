@@ -6,6 +6,14 @@ POST http://localhost:8080/todo
 content-type: application/json
 
 {
-    "name": "sample",
-    "time": "Wed, 21 Oct 2015 18:27:50 GMT"
+    "task": "setup golang",
+    "description": "setup golang follow tutorial",
+    "done": false
 }
+
+###
+GET http://localhost:8080/todo/2
+
+
+###
+DELETE http://localhost:8080/todo/1
