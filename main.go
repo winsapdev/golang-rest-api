@@ -1,6 +1,8 @@
 package main
 
 import (
+	"log"
+
 	"learn-gin/config"
 	"learn-gin/model"
 
@@ -8,14 +10,25 @@ import (
 )
 
 func main() {
-	// Create a Gin router with default middleware (logger and recovery)
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("load config: %v", err)
+	}
+
+	gin.SetMode(cfg.GinMode)
+
+	if err := config.ConnectDB(cfg); err != nil {
+		log.Fatalf("connect database: %v", err)
+	}
+
+	if err := config.DB.AutoMigrate(&model.Todo{}); err != nil {
+		log.Fatalf("migrate database: %v", err)
+	}
+
 	r := gin.Default()
-
-	config.ConnectDB()
-	config.DB.AutoMigrate(&model.Todo{})
-
 	SetupRoutes(r)
 
-	// Server will listen on 0.0.0.0:8080 (localhost:8080 on Windows)
-	r.Run()
+	if err := r.Run(":" + cfg.AppPort); err != nil {
+		log.Fatalf("run server: %v", err)
+	}
 }

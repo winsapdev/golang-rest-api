@@ -1,19 +1,35 @@
 package config
 
 import (
-	"gorm.io/driver/mysql"
+	"fmt"
+	"net"
+	"time"
+
+	mysqlDriver "github.com/go-sql-driver/mysql"
+	gormmysql "gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
 
 var DB *gorm.DB
 
-func ConnectDB() {
-	// refer https://github.com/go-sql-driver/mysql#dsn-data-source-name for details
-	dsn := "root@tcp(127.0.0.1:3306)/learn_golang?charset=utf8mb4&parseTime=True&loc=Local"
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+func ConnectDB(cfg Config) error {
+	dsn := (&mysqlDriver.Config{
+		User:                 cfg.DBUser,
+		Passwd:               cfg.DBPassword,
+		Net:                  "tcp",
+		Addr:                 net.JoinHostPort(cfg.DBHost, cfg.DBPort),
+		DBName:               cfg.DBName,
+		Params:               map[string]string{"charset": "utf8mb4"},
+		ParseTime:            true,
+		AllowNativePasswords: true,
+		Loc:                  time.Local,
+	}).FormatDSN()
+
+	db, err := gorm.Open(gormmysql.Open(dsn), &gorm.Config{})
 	if err != nil {
-		panic("cant connect mysql db")
+		return fmt.Errorf("connect to database: %w", err)
 	}
 
 	DB = db
+	return nil
 }
